@@ -7,3 +7,8 @@ for (const field of ['skyenergy-analise','form-name','name','email','phone','cus
   assert.ok(source.includes(field), `Missing Netlify form field: ${field}`);
 }
 console.log('Netlify form static registration: OK');
+
+for (const asset of ['404.html','favicon.png','favicon.ico','apple-touch-icon.png','brand-symbol.png','brand-social.png']) {
+  assert.ok(existsSync(`dist/skyenergy-site/browser/${asset}`), `Missing published asset: ${asset}`);
+}
+console.log('Public SEO assets: OK');

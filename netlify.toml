@@ -11,3 +11,19 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
+
+# Legacy URLs documented in README: map to corresponding sections.
+[[redirects]]
+  from = "/particulares/"
+  to = "/#para-quem"
+  status = 301
+
+[[redirects]]
+  from = "/empresas/"
+  to = "/#para-quem"
+  status = 301
+
+[[redirects]]
+  from = "/pedir-analise/"
+  to = "/#pedir-analise"
+  status = 301

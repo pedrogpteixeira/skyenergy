@@ -45,7 +45,9 @@
                 "scripts": true,
                 "styles": true,
                 "fonts": false
-              }
+              },
+              "server": "src/main.server.ts",
+              "outputMode": "static"
             },
             "development": {
               "optimization": false,

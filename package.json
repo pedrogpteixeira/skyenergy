@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node ./node_modules/@angular/cli/bin/ng.js serve",
-    "build": "node ./node_modules/@angular/cli/bin/ng.js build --configuration production && node scripts/verify-netlify.mjs && node scripts/finalize-seo.mjs",
+    "build": "npm test && node ./node_modules/@angular/cli/bin/ng.js build --configuration production && node scripts/verify-netlify.mjs && node scripts/finalize-seo.mjs && node scripts/verify-prerender.mjs",
     "check": "tsc --noEmit -p tsconfig.app.json",
     "test": "node --experimental-strip-types --test scripts/*.test.mjs"
   },
@@ -18,7 +18,9 @@
     "@angular/core": "22.2.3",
     "@angular/forms": "22.2.3",
     "@angular/platform-browser": "22.2.3",
+    "@angular/platform-server": "22.2.3",
     "@angular/router": "22.2.3",
+    "@angular/ssr": "22.2.4",
     "rxjs": "~7.8.2",
     "tslib": "^2.8.1"
   },

@@ -3,7 +3,7 @@
  * A production deploy is crawlable only with a canonical site URL;
  * deploy previews and branch deploys are always blocked from indexing.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const outputDir = resolve(process.env.SEO_OUTPUT_DIR || 'dist/skyenergy-site/browser');
@@ -48,17 +48,28 @@ html = html.replace(/<meta\s+name=["']robots["']\s+content=["'][^"']*["']\s*\/?>
 // Do not publish an official-domain canonical on branch/deploy previews.
 if (publiclyIndexable && origin) {
   const url = `${origin}/`;
+  const title = 'Sky Energy | Análise de Faturas de Eletricidade e Gás';
+  const description = 'Análise de faturas, consumos e contratos de eletricidade e gás para particulares e empresas.';
+  const image = `${origin}/brand-social.png`;
   const schema = [
-    { '@context':'https://schema.org', '@type':'Organization', name:'Sky Energy', url },
-    { '@context':'https://schema.org', '@type':'WebSite', name:'Sky Energy', url, inLanguage:'pt-PT' },
-    { '@context':'https://schema.org', '@type':'WebPage', name:'Sky Energy — Análise de Energia para Particulares e Empresas', url,
-      inLanguage:'pt-PT', description:'Análise de faturas, consumos e contratos de eletricidade e gás para particulares e empresas.' },
+    { '@context':'https://schema.org', '@type':'Organization', name:'Sky Energy', url, '@id':`${url}#organization`, description, logo:`${origin}/brand-symbol.png` },
+    { '@context':'https://schema.org', '@type':'WebSite', name:'Sky Energy', url, '@id':`${url}#website`, inLanguage:'pt-PT', publisher:{'@id':`${url}#organization`} },
+    { '@context':'https://schema.org', '@type':'WebPage', name:title, url, '@id':`${url}#webpage`,
+      inLanguage:'pt-PT', description, isPartOf:{'@id':`${url}#website`} },
   ];
   const safeJson = JSON.stringify(schema).replace(/</g, '\\u003c');
   const tags = [
     `<link rel="canonical" href="${url}">`,
     `<meta property="og:url" content="${url}">`,
-    `<meta name="twitter:card" content="summary">`,
+    `<meta property="og:image" content="${image}">`,
+    `<meta property="og:image:type" content="image/png">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="Sky Energy — A sua energia merece uma segunda leitura">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${title}">`,
+    `<meta name="twitter:description" content="${description}">`,
+    `<meta name="twitter:image" content="${image}">`,
     `<script type="application/ld+json">${safeJson}</script>`,
   ].join('\n  ');
   html = html.replace(/<\/head>/i, `  ${tags}\n</head>`);
@@ -71,6 +82,8 @@ writeFileSync(robotsPath,robots);
 const sitemapPath = resolve(outputDir,'sitemap.xml');
 if (publiclyIndexable && origin) {
   writeFileSync(sitemapPath, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc></url></urlset>\n`);
+} else {
+  rmSync(sitemapPath, { force: true });
 }
 console.log(isPreview ? 'Sky Energy: preview sem indexação.'
   : origin ? `Sky Energy: SEO público configurado para ${origin}/.`
