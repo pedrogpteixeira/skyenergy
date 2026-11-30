@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { faqs, services, type CustomerType, type EnergyService } from './data/content';
 import { encodeAnalysisRequest, sendAnalysisRequest } from './services/contact';
@@ -21,11 +21,9 @@ export class AppComponent {
   readonly expandedFaq = signal<number | null>(0);
   readonly expandedService = signal<string | null>(null);
   readonly submission = signal<SubmitState>('idle');
-  readonly submissionMessage = computed(() => this.submission() === 'success'
-    ? 'Obrigado. O seu pedido foi enviado e será analisado pela equipa.'
-    : this.submission() === 'error'
-      ? 'Não foi possível enviar o pedido. Confirme a ligação e tente novamente.'
-      : '');
+  private readonly injector = inject(Injector);
+  private readonly successHeading = viewChild<ElementRef<HTMLElement>>('successHeading');
+  private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
   readonly form = new FormBuilder().nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
@@ -52,6 +50,7 @@ export class AppComponent {
   toggleService(id: string): void { this.expandedService.update(previous => previous === id ? null : id); }
 
   startAnalysis(type?: CustomerType, subject?: EnergyService): void {
+    if (this.submission() === 'sending') return;
     if (type) this.form.controls.customerType.setValue(type);
     if (subject) this.form.controls.message.setValue(`Gostaria de saber mais sobre ${subject.title.toLowerCase()}.`);
     this.submission.set('idle');
@@ -59,8 +58,13 @@ export class AppComponent {
     document.getElementById('pedir-analise')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
+  newAnalysis(): void {
+    this.submission.set('idle');
+    afterNextRender(() => this.nameInput()?.nativeElement.focus(), { injector: this.injector });
+  }
+
   async submit(): Promise<void> {
-    if (this.submission() === 'sending') return;
+    if (this.submission() === 'sending' || this.submission() === 'success') return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -69,8 +73,14 @@ export class AppComponent {
     this.submission.set('sending');
     try {
       await sendAnalysisRequest(encodeAnalysisRequest(this.form.getRawValue()));
-      this.submission.set('success');
       this.form.reset({ name: '', email: '', phone: '', customerType: 'Particular', energyType: 'Eletricidade', contactPreference: 'Email', message: '', consent: false, 'bot-field': '' });
+      this.submission.set('success');
+      afterNextRender(() => {
+        const heading = this.successHeading()?.nativeElement;
+        if (!heading) return;
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }, { injector: this.injector });
     } catch {
       this.submission.set('error');
     }

@@ -108,18 +108,35 @@
   </div></section>
 
   <section id="pedir-analise" class="contact section-space" aria-labelledby="contact-title"><div class="contact-wrap"><div class="contact-copy" seReveal><span class="section-label light"><b>06</b> / VAMOS CONVERSAR</span><h2 id="contact-title">Dê o primeiro<br>passo para <em>perceber.</em></h2><p>Envie-nos o seu pedido e diga-nos o que gostaria de analisar. A equipa da Sky Energy entrará em contacto pelos dados indicados.</p><div class="contact-points"><div><span>01 /</span> Sem compromissos de poupança</div><div><span>02 /</span> Um pedido adaptado ao seu perfil</div><div><span>03 /</span> Informação antes da decisão</div></div><span class="contact-signature">SKY ENERGY · CLAREZA EM CADA ESCOLHA</span></div>
-  <div class="contact-form-box" seReveal><div class="form-header"><div><span>PEDIDO DE ANÁLISE</span><h3>Vamos começar?</h3></div><span aria-hidden="true">↗</span></div>
+  <div class="contact-form-box" seReveal>
+  @if(submission() === 'success') {
+    <div class="form-success" aria-labelledby="form-success-title">
+      <div class="form-success-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="m7 16 6 6L25 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="form-success-kicker">PEDIDO DE ANÁLISE · CONFIRMADO</span>
+      <h3 id="form-success-title" #successHeading tabindex="-1">Pedido enviado com sucesso!</h3>
+      <p>Obrigado pela confiança na Sky Energy. Recebemos o seu pedido de análise.</p>
+      <div class="form-success-next">
+        <span class="form-success-next-label">O QUE ACONTECE AGORA?</span>
+        <div><span class="form-success-step" aria-hidden="true">01</span><p>A nossa equipa irá analisar o seu pedido.</p></div>
+        <div><span class="form-success-step" aria-hidden="true">02</span><p>Entraremos em contacto através dos dados que indicou.</p></div>
+      </div>
+      <button class="button button-submit form-success-action" type="button" (click)="newAnalysis()">Enviar novo pedido <span aria-hidden="true">↗</span></button>
+    </div>
+  } @else {
+  <div class="form-header"><div><span>PEDIDO DE ANÁLISE</span><h3>Vamos começar?</h3></div><span aria-hidden="true">↗</span></div>
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate aria-label="Pedir análise à Sky Energy">
     <div class="form-honeypot" aria-hidden="true"><label>Não preencher<input type="text" formControlName="bot-field" tabindex="-1" autocomplete="off"></label></div>
-    <div class="form-field"><label for="name">Nome completo <span>*</span></label><input id="name" type="text" formControlName="name" autocomplete="name" placeholder="O seu nome" [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid" />@if(form.controls.name.touched && form.controls.name.invalid){<small class="field-error">Indique um nome com pelo menos dois caracteres.</small>}</div>
+    <div class="form-field"><label for="name">Nome completo <span>*</span></label><input #nameInput id="name" type="text" formControlName="name" autocomplete="name" placeholder="O seu nome" [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid" />@if(form.controls.name.touched && form.controls.name.invalid){<small class="field-error">Indique um nome com pelo menos dois caracteres.</small>}</div>
     <div class="form-row"><div class="form-field"><label for="email">Email <span>*</span></label><input id="email" type="email" formControlName="email" autocomplete="email" placeholder="nome@exemplo.pt" [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid" />@if(form.controls.email.touched && form.controls.email.invalid){<small class="field-error">Indique um email válido.</small>}</div><div class="form-field"><label for="phone">Telemóvel @if(form.controls.contactPreference.value === 'Telefone'){<span>*</span>}@else{<span class="optional">(opcional)</span>}</label><input id="phone" type="tel" formControlName="phone" autocomplete="tel" placeholder="9XX XXX XXX" [attr.aria-invalid]="form.controls.phone.touched && form.controls.phone.invalid" />@if(form.controls.phone.touched && form.controls.phone.invalid){<small class="field-error">Indique um contacto telefónico para receber uma chamada.</small>}</div></div>
     <div class="form-row"><div class="form-field"><label for="customerType">Sou <span>*</span></label><select id="customerType" formControlName="customerType"><option value="Particular">Particular</option><option value="Empresa">Empresa</option></select></div><div class="form-field"><label for="energyType">Energia a analisar <span>*</span></label><select id="energyType" formControlName="energyType"><option value="Eletricidade">Eletricidade</option><option value="Gás">Gás</option><option value="Eletricidade e Gás">Eletricidade e gás</option></select></div></div>
     <div class="form-field"><label for="contactPreference">Preferência de contacto <span>*</span></label><select id="contactPreference" formControlName="contactPreference"><option value="Email">Email</option><option value="Telefone">Telefone</option></select></div>
     <div class="form-field"><label for="message">O que gostaria de analisar? <span>*</span></label><textarea id="message" rows="4" formControlName="message" placeholder="Conte-nos brevemente o que gostaria de esclarecer..." [attr.aria-invalid]="form.controls.message.touched && form.controls.message.invalid"></textarea>@if(form.controls.message.touched && form.controls.message.invalid){<small class="field-error">Escreva uma mensagem com pelo menos dez caracteres.</small>}</div>
     <label class="form-privacy"><input type="checkbox" formControlName="consent"><span>Autorizo o tratamento dos dados fornecidos exclusivamente para resposta a este pedido de contacto. <a href="#privacidade">Informação sobre privacidade</a>. <strong>*</strong></span></label>@if(form.controls.consent.touched && form.controls.consent.invalid){<small class="field-error">É necessário autorizar o tratamento dos dados para enviar o pedido.</small>}
     <div class="form-submit"><span>* Campos obrigatórios</span><button class="button button-submit" type="submit" [disabled]="submission() === 'sending'">{{submission() === 'sending' ? 'A enviar...' : 'Enviar pedido'}} <span aria-hidden="true">↗</span></button></div>
-    @if(submissionMessage()){<p class="form-status" [class.form-status-error]="submission() === 'error'" role="status" aria-live="polite">{{submissionMessage()}}</p>}
-  </form></div></div></section>
+    @if(submission() === 'error'){<p class="form-status form-status-error" role="alert">Não foi possível enviar o pedido. Confirme a ligação e tente novamente.</p>}
+  </form>
+  }
+  </div></div></section>
 
   <section id="privacidade" class="privacy-note"><div><span>NOTA DE PRIVACIDADE</span><p>Os dados enviados através do formulário destinam-se à resposta ao pedido de análise. Esta versão de demonstração necessita de política de privacidade definitiva, identificação do responsável pelo tratamento e configuração do fornecedor de formulários antes de publicação.</p></div></section>
 </main>
